@@ -1,4 +1,5 @@
 # Student Management System – End-to-End DevOps Pipeline
+n[![CI Pipeline](https://github.com/alishbaamaqsood/student-management-devops/actions/workflows/ci.yml/badge.svg)](https://github.com/alishbaamaqsood/student-management-devops/actions/workflows/ci.yml)
 
 **Course:** DevOps (SEN-429) – Assignment 2 (CEP, CLO-2) · Bahria University Karachi Campus
 
