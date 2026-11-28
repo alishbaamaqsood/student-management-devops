@@ -89,7 +89,7 @@ def create_app(config=None):
         "DATABASE_URL", "sqlite:///students.db"
     )
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key")
-    app.config["APP_VERSION"] = os.environ.get("APP_VERSION", "1.0.0")
+    app.config["APP_VERSION"] = os.environ.get("APP_VERSION", "1.1.0")
     if config:
         app.config.update(config)
 
