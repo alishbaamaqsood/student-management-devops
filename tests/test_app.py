@@ -105,3 +105,13 @@ def test_web_add_and_list(client):
     assert res.status_code == 200
     assert b"Ali Khan" in res.data
     assert b"added successfully" in res.data
+
+
+# ---------- Search (v1.1.0) ----------
+def test_search_students(client):
+    create(client)
+    create(client, email="sara@example.com", roll_no="02-131222-002", name="Sara Ahmed")
+    res = client.get("/?q=Sara")
+    assert res.status_code == 200
+    assert b"Sara Ahmed" in res.data
+    assert b"Ali Khan" not in res.data

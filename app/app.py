@@ -113,8 +113,16 @@ def create_app(config=None):
     # ------------------------------------------------------------------ #
     @app.route("/")
     def index():
-        students = Student.query.order_by(Student.id).all()
-        return render_template("index.html", students=students)
+        search = request.args.get("q", "").strip()
+        query = Student.query
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                Student.name.ilike(like) | Student.roll_no.ilike(like)
+                | Student.department.ilike(like)
+            )
+        students = query.order_by(Student.id).all()
+        return render_template("index.html", students=students, search=search)
 
     @app.route("/students/add", methods=["GET", "POST"])
     def add_student():
