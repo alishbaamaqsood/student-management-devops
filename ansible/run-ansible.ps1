@@ -2,7 +2,9 @@
 # Runs the Ansible playbook TWICE to demonstrate idempotency.
 # Ansible does not run natively on Windows, so a local Ubuntu
 # container (sms-ansible-node) is used as the managed server.
-# Usage (from project root):  powershell -ExecutionPolicy Bypass -File ansible\run-ansible.ps1
+# Usage (from project root):
+#   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+#   .\ansible\run-ansible.ps1
 # ---------------------------------------------------------------
 $ErrorActionPreference = "Continue"   # docker writes progress to stderr
 $root = (Resolve-Path "$PSScriptRoot\..").Path
