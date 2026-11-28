@@ -1,0 +1,107 @@
+# ---------------------------------------------------------------
+# Ansible Playbook - configure the Student Management System server
+# Task 6: installs dependencies and configures the app environment.
+# Every task is idempotent: a second run reports changed=0.
+# ---------------------------------------------------------------
+- name: Configure Student Management System application server
+  hosts: app_servers
+  become: false
+
+  vars:
+    app_name: student-management-system
+    app_user: sms
+    app_home: /opt/sms
+    app_source: "{{ playbook_dir }}/../app"
+    app_version: "1.0.0"
+    venv_path: "{{ app_home }}/venv"
+    db_url: "postgresql+psycopg2://sms_user:sms_password@db:5432/studentdb"
+    system_packages:
+      - python3
+      - python3-venv
+      - python3-pip
+      - curl
+      - git
+
+  tasks:
+    # ---- Task group 1: install dependencies ------------------------
+    - name: Install system dependencies
+      ansible.builtin.apt:
+        name: "{{ system_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+
+    # ---- Task group 2: configure the application environment ------
+    - name: Create application group
+      ansible.builtin.group:
+        name: "{{ app_user }}"
+        state: present
+
+    - name: Create application user
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        group: "{{ app_user }}"
+        home: "{{ app_home }}"
+        shell: /bin/bash
+        create_home: false
+        system: true
+
+    - name: Create application directory structure
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0755"
+      loop:
+        - "{{ app_home }}"
+        - "{{ app_home }}/app"
+        - "{{ app_home }}/config"
+        - "{{ app_home }}/logs"
+
+    - name: Deploy application source code
+      ansible.builtin.copy:
+        src: "{{ app_source }}/"
+        dest: "{{ app_home }}/app/"
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0644"
+        directory_mode: "0755"
+
+    - name: Install Python dependencies into a virtual environment
+      ansible.builtin.pip:
+        requirements: "{{ app_home }}/app/requirements.txt"
+        virtualenv: "{{ venv_path }}"
+        virtualenv_command: python3 -m venv
+
+    - name: Configure application environment file
+      ansible.builtin.template:
+        src: templates/app.env.j2
+        dest: "{{ app_home }}/config/app.env"
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0640"
+
+    - name: Install application start script
+      ansible.builtin.template:
+        src: templates/start.sh.j2
+        dest: "{{ app_home }}/start.sh"
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0755"
+
+    # ---- Verification (read-only, never reports a change) ----------
+    - name: Verify the application imports correctly
+      ansible.builtin.command: "{{ venv_path }}/bin/python -c 'import app; print(\"Application import OK\")'"
+      args:
+        chdir: "{{ app_home }}/app"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+      register: import_check
+      changed_when: false
+
+    - name: Show verification result
+      ansible.builtin.debug:
+        msg:
+          - "{{ import_check.stdout }}"
+          - "App installed at {{ app_home }}, environment={{ app_env }}, version={{ app_version }}"
