@@ -1,0 +1,14 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv
+venv
+tests
+terraform
+ansible
+docs
+deploy
+*.db
+.env
