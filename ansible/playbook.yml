@@ -12,7 +12,7 @@
     app_user: sms
     app_home: /opt/sms
     app_source: "{{ playbook_dir }}/../app"
-    app_version: "1.0.0"
+    app_version: "1.1.0"
     venv_path: "{{ app_home }}/venv"
     db_url: "postgresql+psycopg2://sms_user:sms_password@db:5432/studentdb"
     system_packages:

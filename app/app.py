@@ -89,7 +89,7 @@ def create_app(config=None):
         "DATABASE_URL", "sqlite:///students.db"
     )
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-secret-key")
-    app.config["APP_VERSION"] = os.environ.get("APP_VERSION", "1.0.0")
+    app.config["APP_VERSION"] = os.environ.get("APP_VERSION", "1.1.0")
     if config:
         app.config.update(config)
 
@@ -113,8 +113,16 @@ def create_app(config=None):
     # ------------------------------------------------------------------ #
     @app.route("/")
     def index():
-        students = Student.query.order_by(Student.id).all()
-        return render_template("index.html", students=students)
+        search = request.args.get("q", "").strip()
+        query = Student.query
+        if search:
+            like = f"%{search}%"
+            query = query.filter(
+                Student.name.ilike(like) | Student.roll_no.ilike(like)
+                | Student.department.ilike(like)
+            )
+        students = query.order_by(Student.id).all()
+        return render_template("index.html", students=students, search=search)
 
     @app.route("/students/add", methods=["GET", "POST"])
     def add_student():

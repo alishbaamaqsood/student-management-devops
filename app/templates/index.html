@@ -3,6 +3,10 @@
 <div class="toolbar">
   <h1>All Students <small>({{ students|length }})</small></h1>
   <div class="actions">
+    <form method="get" action="{{ url_for('index') }}" class="search">
+      <input type="text" name="q" value="{{ search }}" placeholder="Search name, roll no, department">
+      <button type="submit" class="btn">Search</button>
+    </form>
     <a class="btn primary" href="{{ url_for('add_student') }}">+ Add Student</a>
   </div>
 </div>
