@@ -3,8 +3,9 @@
 # Builds a new image version and (re)deploys it with Docker Compose.
 #
 # Usage (from project root):
-#   powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 -Version 1.0.0
-#   powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 -Version 1.1.0   # update
+#   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+#   .\deploy\deploy.ps1 -Version 1.0.0
+#   .\deploy\deploy.ps1 -Version 1.1.0   # update
 # ---------------------------------------------------------------
 param(
     [string]$Version = "1.0.0",

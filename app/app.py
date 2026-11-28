@@ -75,6 +75,10 @@ def init_database(retries=30, delay=2):
     for attempt in range(1, retries + 1):
         try:
             db.create_all()
+            # Close pooled connections so forked Gunicorn workers open their own
+            # (skipped for SQLite, where disposing would drop an in-memory database)
+            if db.engine.url.get_backend_name() != "sqlite":
+                db.engine.dispose()
             return
         except OperationalError:
             if attempt == retries:

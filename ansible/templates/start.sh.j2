@@ -4,5 +4,5 @@ set -a
 source {{ app_home }}/config/app.env
 set +a
 cd {{ app_home }}/app
-exec {{ venv_path }}/bin/gunicorn --bind 0.0.0.0:{{ app_port }} --workers 2 \
+exec {{ venv_path }}/bin/gunicorn --bind 0.0.0.0:{{ app_port }} --workers 2 --preload \
   --access-logfile {{ app_home }}/logs/access.log "app:create_app()"

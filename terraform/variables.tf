@@ -33,15 +33,19 @@ variable "db_name" {
   default     = "studentdb"
 }
 
+# No defaults for credentials: values come from secrets.auto.tfvars (git-ignored)
 variable "db_user" {
   description = "PostgreSQL username"
   type        = string
-  default     = "sms_user"
 }
 
 variable "db_password" {
   description = "PostgreSQL password"
   type        = string
-  default     = "sms_password"
   sensitive   = true
+
+  validation {
+    condition     = length(var.db_password) >= 12
+    error_message = "Database password must be at least 12 characters."
+  }
 }

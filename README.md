@@ -130,6 +130,15 @@ Resources: `docker_network`, `docker_volume`, `docker_image` (postgres), `docker
 `docker_image` (app, built from the Dockerfile), `docker_container` (app).
 Input variables are in `variables.tf` / `terraform.tfvars`; outputs are in `outputs.tf`.
 
+Database credentials are **not** committed. Create `terraform/secrets.auto.tfvars` (git-ignored, loaded automatically)
+with the same values as `.env`:
+
+```hcl
+db_name     = "studentdb"
+db_user     = "your_db_user"
+db_password = "your_db_password"   # minimum 12 characters
+```
+
 ```bash
 cd terraform
 terraform init
@@ -156,7 +165,8 @@ The inventory defines the `app_servers` group. The playbook:
 8. Verifies the application (read-only check)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File ansible\run-ansible.ps1
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # allow scripts in this terminal only
+.\ansible\run-ansible.ps1
 ```
 
 The script runs the playbook **twice**. Run 1 shows `changed=8`. Run 2 shows `changed=0`, which demonstrates **idempotency**.
@@ -165,13 +175,15 @@ The output is saved in `ansible/output/run1.txt` and `run2.txt`.
 ## Task 7 – Application Deployment
 
 ```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
 # Deploy version 1.0.0 (original release, tag v1.0.0)
 git checkout v1.0.0
-powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 -Version 1.0.0
+.\deploy\deploy.ps1 -Version 1.0.0
 
 # Update: deploy version 1.1.0 (adds student search, merged from feature/student-search)
 git checkout main
-powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 -Version 1.1.0
+.\deploy\deploy.ps1 -Version 1.1.0
 ```
 
 The version badge in the page header changes from `v1.0.0` to `v1.1.0`, and a search box appears.

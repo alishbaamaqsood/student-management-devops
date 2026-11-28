@@ -14,7 +14,12 @@
     app_source: "{{ playbook_dir }}/../app"
     app_version: "1.1.0"
     venv_path: "{{ app_home }}/venv"
-    db_url: "postgresql+psycopg2://sms_user:sms_password@db:5432/studentdb"
+    # Database credentials are read from the project's .env file (not committed to Git)
+    env_file: "{{ playbook_dir }}/../.env"
+    db_name: "{{ lookup('ansible.builtin.ini', 'POSTGRES_DB', type='properties', file=env_file) }}"
+    db_user: "{{ lookup('ansible.builtin.ini', 'POSTGRES_USER', type='properties', file=env_file) }}"
+    db_password: "{{ lookup('ansible.builtin.ini', 'POSTGRES_PASSWORD', type='properties', file=env_file) }}"
+    db_url: "postgresql+psycopg2://{{ db_user }}:{{ db_password }}@db:5432/{{ db_name }}"
     system_packages:
       - python3
       - python3-venv
